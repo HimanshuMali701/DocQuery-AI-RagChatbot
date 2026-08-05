@@ -34,7 +34,7 @@ logs/
 .ruff_cache/
 .coverage
 htmlcov/
-
+.output/
 # Build
 build/
 dist/

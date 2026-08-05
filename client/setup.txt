@@ -1,0 +1,219 @@
+DocQuery AI — Frontend Setup Guide
+==================================
+
+Premium AI Document Chat UI. Frontend only, mock JSON data, no backend logic.
+
+
+1. PREREQUISITES
+----------------
+- Node.js 20 LTS or newer (Node 22 recommended)
+- npm 10+ (or bun 1.1+ / pnpm 9+)
+- Git
+- A modern browser (Chrome, Edge, Safari, Firefox)
+
+
+2. INSTALLATION
+---------------
+  git clone <your-repo-url> docquery-ai
+  cd docquery-ai
+  npm install
+
+  # alternatives
+  # bun install
+  # pnpm install
+
+
+3. RUN IN DEVELOPMENT
+---------------------
+  npm run dev
+
+  Dev server: http://localhost:8080
+  Hot Module Replacement is enabled — edits refresh instantly.
+
+
+4. BUILD & PREVIEW
+------------------
+  npm run build     # production build
+  npm run start     # serve the production build locally
+  npm run lint      # eslint
+  npx tsc --noEmit  # type check
+
+
+5. PROJECT STRUCTURE
+--------------------
+  src/
+    routes/                      File-based routes (TanStack Router)
+      __root.tsx                 Root layout: fonts, providers, Toaster
+      index.tsx                  Login page
+      signup.tsx                 Signup page
+      app.tsx                    Authenticated app shell (sidebar + outlet)
+      app.index.tsx              Dashboard
+      app.new.tsx                3-step new-conversation wizard
+      app.chat.$conversationId.tsx  Chat experience
+      app.knowledge.tsx          Knowledge base / document manager
+      app.profile.tsx            Profile
+      app.settings.tsx           Settings
+      routeTree.gen.ts           AUTO-GENERATED — never edit by hand
+
+    components/
+      app/                       Product components
+        app-sidebar.tsx          Resizable + collapsible sidebar, search, pins
+        brand-mark.tsx           Logo / wordmark
+        chat-bubble.tsx          Message bubble, citations, copy, feedback
+        markdown.tsx             Markdown + syntax-highlighted code blocks
+        document-card.tsx        Document card with status + actions
+        upload-area.tsx          Drag & drop PDF upload with progress
+        stat-card.tsx            Dashboard statistic card
+        empty-state.tsx          Illustrated empty states
+        aurora-background.tsx    Animated gradient for auth pages
+      ui/                        shadcn/ui primitives (button, card, dialog,
+                                 tooltip, badge, avatar, skeleton, sheet, ...)
+
+    context/app-context.tsx      Global state: theme, documents, conversations
+    services/mock-data.ts        ALL mock JSON data lives here
+    types/index.ts               Shared TypeScript interfaces
+    utils/format.ts              Byte / date / grouping helpers
+    styles.css                   Tailwind v4 theme tokens (OKLCH, dark-first)
+
+  Config files:
+    package.json, tsconfig.json, vite.config.ts, components.json,
+    eslint.config.js, .prettierrc
+
+
+6. REQUIRED DEPENDENCIES
+------------------------
+  Runtime
+    react, react-dom
+    @tanstack/react-router, @tanstack/react-start, @tanstack/react-query
+    tailwindcss (v4) + @tailwindcss/vite
+    motion                      (Framer Motion)
+    lucide-react                (icons)
+    react-markdown, remark-gfm
+    react-syntax-highlighter
+    sonner                      (toasts)
+    class-variance-authority, clsx, tailwind-merge
+    @radix-ui/*                 (shadcn/ui primitives)
+
+  Dev
+    typescript, vite, @vitejs/plugin-react
+    eslint + typescript-eslint, prettier
+    @types/react, @types/react-dom, @types/react-syntax-highlighter
+
+  Note on routing: this project uses TanStack Router (file-based routes under
+  src/routes/). It plays the same role as React Router but is type-safe and
+  supports SSR out of the box. Links use <Link to="/path" params={...} />.
+
+
+7. REPLACING MOCK DATA WITH THE FASTAPI BACKEND
+-----------------------------------------------
+All mock data is isolated in ONE file: src/services/mock-data.ts, and consumed
+through src/context/app-context.tsx. Nothing else imports mock data directly,
+so the swap is contained.
+
+Step 1 — add your API base URL
+  Create .env:
+      VITE_API_BASE_URL=http://localhost:8000
+
+Step 2 — create src/services/api.ts
+
+    const BASE = import.meta.env.VITE_API_BASE_URL;
+
+    async function request<T>(path: string, init?: RequestInit): Promise<T> {
+      const res = await fetch(`${BASE}${path}`, {
+        headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
+        ...init,
+      });
+      if (!res.ok) throw new Error(await res.text());
+      return res.json() as Promise<T>;
+    }
+
+    export const api = {
+      listDocuments:  () => request<DocumentFile[]>("/documents"),
+      deleteDocument: (id: string) => request<void>(`/documents/${id}`, { method: "DELETE" }),
+      reindex:        (id: string) => request<void>(`/documents/${id}/reindex`, { method: "POST" }),
+      listConversations: () => request<Conversation[]>("/conversations"),
+      createConversation: (title: string, documentIds: string[]) =>
+        request<Conversation>("/conversations", {
+          method: "POST",
+          body: JSON.stringify({ title, document_ids: documentIds }),
+        }),
+    };
+
+Step 3 — file upload (multipart, do NOT set Content-Type manually)
+
+    export async function uploadDocument(file: File) {
+      const form = new FormData();
+      form.append("file", file);
+      const res = await fetch(`${BASE}/documents/upload`, { method: "POST", body: form });
+      if (!res.ok) throw new Error("Upload failed");
+      return res.json();
+    }
+
+  Then replace the simulated progress in src/components/app/upload-area.tsx
+  with an XMLHttpRequest upload so you get real `progress.loaded / total`.
+
+Step 4 — streaming chat (SSE)
+  In src/routes/app.chat.$conversationId.tsx, replace the simulated typewriter
+  with a real stream:
+
+    const res = await fetch(`${BASE}/chat/stream`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ conversation_id: id, message: text }),
+    });
+    const reader = res.body!.getReader();
+    const decoder = new TextDecoder();
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      appendChunk(decoder.decode(value, { stream: true }));
+    }
+
+  Citations can be sent as a final JSON event and mapped to the existing
+  `Citation` type in src/types/index.ts.
+
+Step 5 — wire the context
+  In src/context/app-context.tsx, replace the useState(mockX) initialisers with
+  data fetched via TanStack Query (already installed):
+
+    const { data: documents = [] } = useQuery({
+      queryKey: ["documents"],
+      queryFn: api.listDocuments,
+    });
+
+  and change addDocuments / removeDocument / reindexDocument into mutations
+  that invalidate ["documents"]. Keep the same function signatures and no UI
+  component needs to change.
+
+Step 6 — auth
+  Login (src/routes/index.tsx) and Signup (src/routes/signup.tsx) currently
+  navigate straight to /app. Post a form to your FastAPI /auth/login, store the
+  returned token, and attach it in `request()` as
+  `Authorization: Bearer ${token}`.
+
+Step 7 — delete src/services/mock-data.ts once everything is wired.
+
+Expected FastAPI endpoints
+  POST   /auth/login
+  POST   /auth/signup
+  GET    /documents
+  POST   /documents/upload         (multipart/form-data)
+  DELETE /documents/{id}
+  POST   /documents/{id}/reindex
+  GET    /conversations
+  POST   /conversations
+  DELETE /conversations/{id}
+  GET    /conversations/{id}/messages
+  POST   /chat/stream              (text/event-stream)
+
+CORS: enable your frontend origin (http://localhost:8080) in FastAPI's
+CORSMiddleware.
+
+
+8. TROUBLESHOOTING
+------------------
+- Port in use: `npm run dev -- --port 3000`
+- Stale types after adding a route: restart the dev server so the route tree
+  regenerates.
+- Blank page after adding a route file: make sure the string passed to
+  createFileRoute matches the filename (dots become slashes).
