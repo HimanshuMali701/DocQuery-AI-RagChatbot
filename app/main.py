@@ -11,6 +11,14 @@ async def lifespan(app: FastAPI):
     # Perform database initialization on startup
     print("FastAPI RAG Backend starting up...")
     database.initialize_database()
+    
+    # Ensure required storage folders exist
+    import os
+    for folder in ["storage", "uploaded_pdfs", "faiss_index"]:
+        if not os.path.exists(folder):
+            os.makedirs(folder, exist_ok=True)
+            print(f"Created required folder: {folder}")
+            
     yield
     print("FastAPI RAG Backend shutting down...")
 
@@ -31,8 +39,16 @@ async def validation_exception_handler(request, exc):
 # CORS middleware for potential frontend client connection
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=False,
+    allow_origins=[
+        "https://doc-query-ai-rag-chatbot-lemon.vercel.app",
+        "http://localhost:8080",
+        "http://localhost:5173",
+        "http://localhost:3000",
+        "http://127.0.0.1:8080",
+        "http://127.0.0.1:5173",
+        "http://127.0.0.1:3000",
+    ],
+    allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
