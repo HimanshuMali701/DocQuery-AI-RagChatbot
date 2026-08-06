@@ -180,8 +180,9 @@ function ChatPage() {
     if (useStreaming) {
       // Real-time SSE Streaming
       try {
+        const baseUrl = (import.meta.env.VITE_API_URL || "http://localhost:8000").replace(/\/+$/, "");
         const response = await fetch(
-          `${import.meta.env.VITE_API_URL || "http://localhost:8000"}/api/chat/stream`,
+          `${baseUrl}/api/chat/stream`,
           {
             method: "POST",
             headers: {
