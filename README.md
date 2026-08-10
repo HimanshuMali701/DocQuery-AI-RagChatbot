@@ -168,5 +168,3 @@ VITE_API_URL=http://localhost:8000
 * **Additional File Formats:** Expand document parsing to support Markdown, DOCX, TXT, and Excel files.
 * **WebSocket Streaming:** Move query execution status and streamed answer chunks to persistent WebSocket connections.
 * **Enhanced Security:** Implement JSON Web Tokens (JWT) with secure HTTP-only cookies and token rotation.
-
-
