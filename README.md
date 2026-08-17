@@ -22,7 +22,7 @@ DocQuery AI is a multi-user, Retrieval-Augmented Generation (RAG) chatbot that a
 | :--- | :--- |
 | **Frontend** | React, Vite, TypeScript, TanStack Start/Router, Axios, TailwindCSS (v4), Radix UI, Lucide React |
 | **Backend** | FastAPI, Python (3.12), LangChain, PyMuPDF, Uvicorn |
-| **LLM & Embeddings** | Groq / Llama (llama-3.3-70b-versatile), BAAI BGE Embeddings (`BAAI/bge-base-en-v1.5` via Hugging Face) |
+| **LLM & Embeddings** | Groq /(openai/gpt-oss-120b), BAAI BGE Embeddings (`BAAI/bge-base-en-v1.5` via Hugging Face) |
 | **Vector Database** | FAISS (`faiss-cpu`) |
 | **Database** | PostgreSQL (Supabase) |
 | **Deployment** | Vercel (Frontend), Railway (Backend) |

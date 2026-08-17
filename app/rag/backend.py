@@ -15,7 +15,7 @@ TOP_K: int = 8
 
 # ---------- LLM ----------
 LLM_PROVIDER: str = "groq"
-LLM_MODEL: str = "llama-3.3-70b-versatile"
+LLM_MODEL: str = "openai/gpt-oss-120b"
 TEMPERATURE: int = 0
 MAX_HISTORY: int = 6
 
