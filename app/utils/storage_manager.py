@@ -1,7 +1,6 @@
 import shutil
 from pathlib import Path
 from typing import Any, Dict, List, Optional
-from langchain_community.vectorstores import FAISS
 
 STORAGE_ROOT = Path("storage")
 
@@ -49,6 +48,7 @@ def save_faiss(vector_store: Any, user_id: int, conversation_id: int) -> Path:
 
 def load_faiss(user_id: int, conversation_id: int, embedding_model: Any) -> Any:
     """Load the FAISS vector database from the conversation vectorstore folder."""
+    from langchain_community.vectorstores import FAISS
     vs_dir = get_vectorstore_dir(user_id, conversation_id)
     index_file = vs_dir / "index.faiss"
     if not index_file.exists():

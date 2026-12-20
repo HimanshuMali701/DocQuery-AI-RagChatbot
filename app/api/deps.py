@@ -3,7 +3,6 @@ from app.database.postgres_db import database
 import app.services.chat_service as chat_service
 import app.utils.storage_manager as storage_manager
 import app.services.document_service as document_service
-import app.rag.backend as backend
 
 def get_db():
     """
@@ -33,6 +32,7 @@ def get_backend_service():
     """
     Dependency returning RAG backend modules.
     """
+    import app.rag.backend as backend
     return backend
 
 def verify_conversation_ownership(conversation_id: int, x_user_id: int = Header(..., alias="X-User-Id")):

@@ -1,15 +1,5 @@
 from typing import List, Dict, Any, Optional
 from app.database.postgres_db import database
-from app.rag.backend import (
-    create_embedding_model,
-    initialize_llm,
-    load_vector_store,
-    create_retriever,
-    ConversationMemory,
-    RAGPipeline,
-    RAGLogger,
-    generate_chat_title
-)
 
 # Cache embedding model and LLM at module level to avoid reloading on every request
 _embedding_model = None
@@ -18,12 +8,14 @@ _llm = None
 def get_embedding_model():
     global _embedding_model
     if _embedding_model is None:
+        from app.rag.backend import create_embedding_model
         _embedding_model = create_embedding_model()
     return _embedding_model
 
 def get_llm():
     global _llm
     if _llm is None:
+        from app.rag.backend import initialize_llm
         _llm = initialize_llm()
     return _llm
 
@@ -106,6 +98,14 @@ def ask_question(conversation_id: int, user_id: int, question: str) -> Dict[str,
         }
 
     # 2. Initialize RAG dependencies
+    from app.rag.backend import (
+        load_vector_store,
+        create_retriever,
+        ConversationMemory,
+        RAGPipeline,
+        RAGLogger,
+        generate_chat_title
+    )
     embedding_model = get_embedding_model()
     llm = get_llm()
 

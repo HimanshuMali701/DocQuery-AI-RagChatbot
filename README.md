@@ -157,9 +157,7 @@ VITE_API_URL=http://localhost:8000
 ## 7. Live Demo
 
 * **Frontend:** [https://doc-query-ai-rag-chatbot-lemon.vercel.app/](https://doc-query-ai-rag-chatbot-lemon.vercel.app/)
-* **Backend:** [https://docquery-ai-ragchatbot-production.up.railway.app/](https://docquery-ai-ragchatbot-production.up.railway.app/)
-* **API Documentation:** [https://docquery-ai-ragchatbot-production.up.railway.app/docs](https://docquery-ai-ragchatbot-production.up.railway.app/docs)
-
+* **Backend:** [https://docquery-ai-ragchatbot-1.onrender.com](https://docquery-ai-ragchatbot-1.onrender.com)
 ---
 
 ## 8. Future Improvements

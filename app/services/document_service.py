@@ -5,12 +5,6 @@ from fastapi import UploadFile
 
 from app.database.postgres_db import database
 import app.utils.storage_manager as storage_manager
-from app.rag.backend import (
-    load_documents,
-    chunk_documents,
-    build_vector_store,
-    save_vector_store
-)
 from app.services.chat_service import get_embedding_model
 
 def get_documents(conversation_id: int) -> List[Dict[str, Any]]:
@@ -53,6 +47,12 @@ def upload_and_process_documents(user_id: int, conversation_id: int, files: List
     pdf_paths = [str(p) for p in saved_paths]
 
     # 3. Process RAG ingestion
+    from app.rag.backend import (
+        load_documents,
+        chunk_documents,
+        build_vector_store,
+        save_vector_store
+    )
     documents = load_documents(pdf_paths)
     chunks = chunk_documents(documents)
 
