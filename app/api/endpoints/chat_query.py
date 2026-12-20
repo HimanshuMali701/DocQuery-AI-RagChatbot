@@ -4,14 +4,6 @@ from fastapi.responses import StreamingResponse
 from app.schemas.chat import ChatRequest, ChatResponse, SourceResponse
 import app.services.chat_service as chat_service
 from app.database.postgres_db import database
-from app.rag.backend import (
-    load_vector_store,
-    create_retriever,
-    RAGPipeline,
-    RAGLogger,
-    ConversationMemory,
-    generate_chat_title
-)
 from app.services.chat_service import get_embedding_model, get_llm
 
 router = APIRouter()
@@ -52,6 +44,14 @@ def chat_endpoint(req: ChatRequest, x_user_id: int = Header(..., alias="X-User-I
         )
 
     # 4. Load vector database & retriever
+    from app.rag.backend import (
+        load_vector_store,
+        create_retriever,
+        RAGPipeline,
+        RAGLogger,
+        ConversationMemory,
+        generate_chat_title
+    )
     try:
         embedding_model = get_embedding_model()
         vector_store = load_vector_store(embedding_model, user_id=x_user_id, conversation_id=req.conversation_id)
@@ -172,6 +172,12 @@ def chat_stream_endpoint(req: ChatRequest, x_user_id: int = Header(..., alias="X
         )
 
     # 4. Load vector database & retriever
+    from app.rag.backend import (
+        load_vector_store,
+        create_retriever,
+        ConversationMemory,
+        generate_chat_title
+    )
     try:
         embedding_model = get_embedding_model()
         vector_store = load_vector_store(embedding_model, user_id=x_user_id, conversation_id=req.conversation_id)
